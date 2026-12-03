@@ -37,7 +37,7 @@ from .const import (
     DATA_ENERGY_METER,
     DOMAIN,
 )
-from .utils import conf_to_cost_sensor_id
+from .utils import adapter_name_suffix, conf_to_cost_sensor_id
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -135,7 +135,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
                 name = um_conf.get(CONF_NAME)
                 if not name:
                     name = meter.replace("_", " ")
-                um_conf[CONF_NAME] = f"{name} {adapter.name_suffix}"
+                um_conf[CONF_NAME] = f"{name} {adapter_name_suffix(adapter)}"
 
                 # Prevent the reuse of the same unique_id as the
                 # utility_meter sensors
