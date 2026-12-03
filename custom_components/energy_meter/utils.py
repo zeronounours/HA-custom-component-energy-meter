@@ -1,11 +1,17 @@
 """Helper functions for the rest of the modules."""
 
 # Third party libraries
+from homeassistant.components.energy.sensor import SourceAdapter
 from homeassistant.components.utility_meter import CONF_SOURCE_SENSOR
 from homeassistant.core import split_entity_id
 from homeassistant.helpers.typing import ConfigType
 
 from .const import CONF_PRICE_ENTITY
+
+
+def adapter_name_suffix(adapter: SourceAdapter) -> str:
+    """Return the name suffix of a source adapter (e.g. "Cost")."""
+    return adapter.translation_key.capitalize()
 
 
 def conf_to_cost_sensor_id(meter: str, config: ConfigType) -> tuple[str]:

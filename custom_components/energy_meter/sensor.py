@@ -13,7 +13,7 @@ from homeassistant.components.utility_meter import (
     CONF_METER,
     CONF_SOURCE_SENSOR,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, split_entity_id
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
@@ -25,7 +25,7 @@ from .const import (
     CONF_PRICE_ENTITY,
     DOMAIN,
 )
-from .utils import conf_to_cost_sensor_id
+from .utils import adapter_name_suffix, conf_to_cost_sensor_id
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -74,6 +74,9 @@ class EnergyCostSensor(BaseEnergyCostSensor):
     """
 
     _attr_entity_registry_visible_default = True
+    # The base class takes its name from the energy integration's
+    # translations, which are not loaded for this platform.
+    _attr_has_entity_name = False
 
     def __init__(
         self,
@@ -89,6 +92,16 @@ class EnergyCostSensor(BaseEnergyCostSensor):
             f"sensor.{'_'.join(sensor_id)}_{self._adapter.entity_id_suffix}"
         )
         self.entity_id = suggested_entity_id
+
+    def _update_cost(self) -> None:
+        """Update the cost and the name from the energy sensor."""
+        energy_entity_id = self._config[self._adapter.stat_energy_key]
+        if energy_state := self.hass.states.get(energy_entity_id):
+            name = energy_state.name
+        else:
+            name = split_entity_id(energy_entity_id)[1].replace("_", " ")
+        self._attr_name = f"{name} {adapter_name_suffix(self._adapter)}"
+        super()._update_cost()
 
     # override the unique_id to be truely uniq
     @property
